@@ -1,0 +1,14 @@
+[project]
+name = "job-application-md-crewai"
+version = "0.1.0"
+description = "A project demonstrating how to use CrewAI to orchestrate collaborative AI agents for tailoring your resume and preparing for job interviews."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "crewai[tools]>=0.140.0",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.2.0",
+]
