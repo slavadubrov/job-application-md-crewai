@@ -1,5 +1,14 @@
 # job-application-md-crewai
 
+![Prepare application documents for review. Source material, crewai tasks, drafts.](workflow.svg)
+
+With [uv](https://docs.astral.sh/uv/) and Make, run these commands from the repository root. Python 3.14 is the default.
+
+```sh
+make setup
+make test
+```
+
 A project demonstrating how to use [CrewAI](https://github.com/joaomdmoura/crewAI) to orchestrate collaborative AI agents for tailoring your resume and preparing for job interviews. The project uses [uv](https://github.com/astral-sh/uv) for fast Python dependency management and virtual environments.
 
 ## Overview

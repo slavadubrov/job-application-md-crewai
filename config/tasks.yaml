@@ -36,7 +36,7 @@ resume_strategy_task:
   expected_output: >
     An updated resume that effectively highlights the candidate's
     qualifications and experiences relevant to the job.
-  output_file: "docs/tailored_resume.md"
+
   context:
     - profile_task
     - research_task
@@ -53,7 +53,7 @@ interview_preparation_task:
   expected_output: >
     A document containing key questions and talking points
     that the candidate should prepare for the initial interview.
-  output_file: "docs/interview_materials.md"
+
   context:
     - resume_strategy_task
     - research_task
