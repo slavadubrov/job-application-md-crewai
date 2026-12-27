@@ -10,7 +10,6 @@ from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
 from crewai_tools import FileReadTool, MDXSearchTool, ScrapeWebsiteTool, SerperDevTool
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
@@ -24,7 +23,6 @@ class JobApplicationCrew:
 
     agents_config = "config/agents.yaml"
     tasks_config = "config/tasks.yaml"
-    llm = ChatOpenAI(model=MODEL_NAME)
 
     def __init__(
         self,
@@ -43,7 +41,7 @@ class JobApplicationCrew:
         self.output_dir = Path(output_dir)
         self.config_dir = config_dir
         self.model = model
-        self.output_dir.mkdir(exist_ok=True)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
 
     @agent
     def researcher(self) -> Agent:
@@ -55,7 +53,7 @@ class JobApplicationCrew:
         return Agent(
             config=self.agents_config["researcher"],
             tools=[search_tool, scrape_tool],
-            llm=self.llm,
+            llm=self.model,
             verbose=True,
         )
 
@@ -71,7 +69,7 @@ class JobApplicationCrew:
         return Agent(
             config=self.agents_config["profiler"],
             tools=[search_tool, scrape_tool, read_resume, semantic_search],
-            llm=self.llm,
+            llm=self.model,
             verbose=True,
         )
 
@@ -87,7 +85,7 @@ class JobApplicationCrew:
         return Agent(
             config=self.agents_config["resume_strategist"],
             tools=[search_tool, scrape_tool, read_resume, semantic_search],
-            llm=self.llm,
+            llm=self.model,
             verbose=True,
         )
 
@@ -103,7 +101,7 @@ class JobApplicationCrew:
         return Agent(
             config=self.agents_config["interview_preparer"],
             tools=[search_tool, scrape_tool, read_resume, semantic_search],
-            llm=self.llm,
+            llm=self.model,
             verbose=True,
         )
 
@@ -132,6 +130,7 @@ class JobApplicationCrew:
         """
         return Task(
             config=self.tasks_config["resume_strategy_task"],
+            output_file=str(self.output_dir / "tailored_resume.md"),
         )
 
     @task
@@ -141,6 +140,7 @@ class JobApplicationCrew:
         """
         return Task(
             config=self.tasks_config["interview_preparation_task"],
+            output_file=str(self.output_dir / "interview_materials.md"),
         )
 
     @crew
