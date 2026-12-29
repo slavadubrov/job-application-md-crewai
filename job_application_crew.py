@@ -1,151 +1,74 @@
-#!/usr/bin/env python3
-"""
-Job Application Crew
-"""
+"""Four crewAI agents. Two read web pages, two write one file each."""
 
 import os
-from pathlib import Path
 
-from crewai import Agent, Crew, Process, Task
+from crewai import LLM, Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
-from crewai_tools import FileReadTool, MDXSearchTool, ScrapeWebsiteTool, SerperDevTool
-from dotenv import load_dotenv
+from crewai.tools import BaseTool
+from crewai_tools import ScrapeWebsiteTool, SerperDevTool
 
-load_dotenv()
+DEFAULT_MODEL = "gpt-6-luna"
 
-MODEL_NAME = os.getenv("OPENAI_MODEL_NAME", "gpt-4o-mini")
-SERPER_API_KEY = os.getenv("SERPER_API_KEY")
+
+def web_tools() -> list[BaseTool]:
+    """A page reader, and Google search if there is a key for it."""
+    tools: list[BaseTool] = [ScrapeWebsiteTool()]
+    if os.getenv("SERPER_API_KEY"):
+        tools.append(SerperDevTool())
+    return tools
 
 
 @CrewBase
 class JobApplicationCrew:
-    """Job Application Crew"""
+    """The prompts are in config/. The tasks run in the order of the methods below."""
 
     agents_config = "config/agents.yaml"
     tasks_config = "config/tasks.yaml"
 
-    def __init__(
-        self,
-        resume_path,
-        job_url,
-        github_url,
-        personal_writeup,
-        output_dir="output",
-        config_dir="config",
-        model=MODEL_NAME,
-    ):
-        self.resume_path = resume_path
-        self.job_url = job_url
-        self.github_url = github_url
-        self.personal_writeup = personal_writeup
-        self.output_dir = Path(output_dir)
-        self.config_dir = config_dir
+    def __init__(self, model: str = DEFAULT_MODEL) -> None:
         self.model = model
-        self.output_dir.mkdir(parents=True, exist_ok=True)
 
+    # These two read pages that other people write. Their prompts do not contain the resume.
     @agent
     def researcher(self) -> Agent:
-        """
-        The researcher agent.
-        """
-        search_tool = SerperDevTool(api_key=SERPER_API_KEY)
-        scrape_tool = ScrapeWebsiteTool()
-        return Agent(
-            config=self.agents_config["researcher"],
-            tools=[search_tool, scrape_tool],
-            llm=self.model,
-            verbose=True,
-        )
+        return self._agent("researcher", web_tools())
 
     @agent
     def profiler(self) -> Agent:
-        """
-        The profiler agent.
-        """
-        search_tool = SerperDevTool(api_key=SERPER_API_KEY)
-        scrape_tool = ScrapeWebsiteTool()
-        read_resume = FileReadTool(file_path=self.resume_path)
-        semantic_search = MDXSearchTool(mdx=self.resume_path)
-        return Agent(
-            config=self.agents_config["profiler"],
-            tools=[search_tool, scrape_tool, read_resume, semantic_search],
-            llm=self.model,
-            verbose=True,
-        )
+        return self._agent("profiler", web_tools())
 
+    # These two have no tools: everything they need is in the prompt.
     @agent
     def resume_strategist(self) -> Agent:
-        """
-        The resume strategist agent.
-        """
-        search_tool = SerperDevTool(api_key=SERPER_API_KEY)
-        scrape_tool = ScrapeWebsiteTool()
-        read_resume = FileReadTool(file_path=self.resume_path)
-        semantic_search = MDXSearchTool(mdx=self.resume_path)
-        return Agent(
-            config=self.agents_config["resume_strategist"],
-            tools=[search_tool, scrape_tool, read_resume, semantic_search],
-            llm=self.model,
-            verbose=True,
-        )
+        return self._agent("resume_strategist", [])
 
     @agent
     def interview_preparer(self) -> Agent:
-        """
-        The interview preparer agent.
-        """
-        search_tool = SerperDevTool(api_key=SERPER_API_KEY)
-        scrape_tool = ScrapeWebsiteTool()
-        read_resume = FileReadTool(file_path=self.resume_path)
-        semantic_search = MDXSearchTool(mdx=self.resume_path)
+        return self._agent("interview_preparer", [])
+
+    def _agent(self, name: str, tools: list[BaseTool]) -> Agent:
         return Agent(
-            config=self.agents_config["interview_preparer"],
-            tools=[search_tool, scrape_tool, read_resume, semantic_search],
-            llm=self.model,
-            verbose=True,
+            config=self.agents_config[name], tools=tools, llm=LLM(model=self.model)
         )
 
     @task
     def research_task(self) -> Task:
-        """
-        The research task.
-        """
-        return Task(
-            config=self.tasks_config["research_task"],
-        )
+        return Task(config=self.tasks_config["research_task"])
 
     @task
     def profile_task(self) -> Task:
-        """
-        The profile task.
-        """
-        return Task(
-            config=self.tasks_config["profile_task"],
-        )
+        return Task(config=self.tasks_config["profile_task"])
 
     @task
     def resume_strategy_task(self) -> Task:
-        """
-        The resume strategy task.
-        """
-        return Task(
-            config=self.tasks_config["resume_strategy_task"],
-            output_file=str(self.output_dir / "tailored_resume.md"),
-        )
+        return Task(config=self.tasks_config["resume_strategy_task"])
 
     @task
     def interview_preparation_task(self) -> Task:
-        """
-        The interview preparation task.
-        """
-        return Task(
-            config=self.tasks_config["interview_preparation_task"],
-            output_file=str(self.output_dir / "interview_materials.md"),
-        )
+        return Task(config=self.tasks_config["interview_preparation_task"])
 
     @crew
     def crew(self) -> Crew:
-        """Creates the Job Application Crew"""
         return Crew(
             agents=self.agents,
             tasks=self.tasks,
