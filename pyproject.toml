@@ -3,6 +3,7 @@ name = "job-application-md-crewai"
 version = "0.2.0"
 description = "Four crewAI agents turn a resume and a job link into a tailored resume and interview questions"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "crewai[tools]>=1.15",

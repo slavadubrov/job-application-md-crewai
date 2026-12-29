@@ -59,3 +59,5 @@ With a `SERPER_API_KEY` in `.env`, the first two agents can also search with Goo
 
 `make check` runs Ruff, Pyrefly, Skylos and the tests. The tests run the whole command, and a small local server answers in place
 of OpenAI. `make help` lists all targets. The project supports Python 3.12 and later; 3.14 is the default.
+
+License: [MIT](LICENSE) for my code. The prompts in `config/` come from the course and belong to its authors.
