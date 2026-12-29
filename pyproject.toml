@@ -1,17 +1,44 @@
 [project]
 name = "job-application-md-crewai"
-version = "0.1.0"
-description = "A project demonstrating how to use CrewAI to orchestrate collaborative AI agents for tailoring your resume and preparing for job interviews."
+version = "0.2.0"
+description = "Four crewAI agents turn a resume and a job link into a tailored resume and interview questions"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
-    "crewai[tools]>=0.140.0",
+    "crewai[tools]>=1.15",
+    "python-dotenv>=1.1",
 ]
 
 [dependency-groups]
-dev = ["ruff", "pyrefly", "skylos", "pytest",
-    "pre-commit>=4.2.0",
+dev = [
+    "pyrefly",
+    "pytest",
+    "ruff",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning:crewai.*"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.skylos]
+# Local files that are not in Git.
+exclude = [".env", ".env.*", ".skylos"]
+# Pyrefly checks the types here, and there is no pre-commit file.
+ignore = ["SKY-R101", "SKY-R104"]
+
+[tool.skylos.gate]
+max_high = 0
+max_quality = 100000 # complexity and style findings are advice
 
 [tool.uv]
 exclude-newer = "7 days"
